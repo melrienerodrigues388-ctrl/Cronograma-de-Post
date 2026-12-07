@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel de Posts</title>
+<meta name="claude:search" content="Painel mensal de posts do Instagram com setas para trocar de mês. Cada post tem tema, formato, legenda, hashtags, data em que foi postado, métricas após 24 horas e 7 dias, alcance orgânico e pago, mensagens no Direct e vendas, com resumo que pode ser recolhido, comparação entre formatos e backup em arquivo JSON. Parecido com um calendário editorial ou planilha de métricas.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f3fb;--card:#fff;--ink:#1f1a2b;--mute:#6b647a;--line:#e2dcee;--brand:#7a45c4;--brand2:#f0e6fc;--ok:#1f9d55;--warn:#c98a00;--rest:#efedf3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15111d;--card:#1f1a2b;--ink:#f1edf8;--mute:#a79fb8;--line:#352d47;--brand:#b88cf0;--brand2:#2c2340;--ok:#4cc884;--warn:#e8b84a;--rest:#1b1726}}
+:root[data-theme="dark"]{--bg:#15111d;--card:#1f1a2b;--ink:#f1edf8;--mute:#a79fb8;--line:#352d47;--brand:#b88cf0;--brand2:#2c2340;--ok:#4cc884;--warn:#e8b84a;--rest:#1b1726}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.4}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:22px 0 10px}
+.sub{color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:22px;color:var(--brand)}.kpi span{font-size:12px;color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.post.rest{background:var(--rest)}
+.hd{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;cursor:pointer}
+.hd .t{flex:1;min-width:200px}.hd strong{display:block}.hd small{color:var(--mute)}
+.date{background:var(--brand2);color:var(--brand);font-weight:700;border-radius:8px;padding:4px 8px;font-size:13px;white-space:nowrap}
+.bd{display:none;padding:0 12px 12px;border-top:1px solid var(--line)}
+.post.open .bd{display:block}
+.obj{color:var(--mute);font-size:13px;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+label{display:block;font-size:12px;color:var(--mute)}
+input,select,textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px;margin-top:3px}
+textarea{min-height:80px;resize:vertical}
+.eng{font-size:13px;margin-top:6px}.eng b{color:var(--brand)}
+select.st{width:auto;margin:0}
+.s-Postado{border-color:var(--ok)}.s-Não{border-color:var(--warn)}.chip{font-size:12px;color:var(--mute)}.s-Pronto,.s-Agendado{border-color:var(--brand)}.s-Em{border-color:var(--warn)}
+button{font:inherit;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.g{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.foot{margin:24px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:13px}
+@media print{.bd{display:block!important}button{display:none}}
+
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}
+.nav button{font-size:20px;padding:6px 16px}.nav h2{margin:0;min-width:190px;text-align:center;font-size:20px}
+.sumhd{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left;padding:12px}
+.sumhd small{color:var(--mute);font-size:12px;flex:1}
+#sumbody{display:none}#sumbody.open{display:block}
+details.ed{margin:8px 0;border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
+details.ed summary{cursor:pointer;color:var(--brand);font-size:13px}
+button.del{background:transparent;color:var(--warn);border:1px solid var(--warn);margin-top:8px;font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+
+.mblk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.mblk>strong{font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px;color:var(--ink)}
+.chk input{width:auto;margin:0}
+.msg{font-size:13px;color:var(--mute)}
+.tg{display:flex;gap:8px;margin:6px 0}
+td small{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📊 Painel de Posts</h1>
+<div class="nav"><button id="prev" aria-label="Mês anterior">‹</button><h2 id="mtitle"></h2><button id="next" aria-label="Próximo mês">›</button></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="sub" id="progt"></div>
+
+<button class="sumhd" id="sumtoggle"><strong>Resumo geral <span id="arrow">▸</span></strong><small id="sumline"></small></button>
+<div id="sumbody" class="box" style="margin-top:8px">
+<div class="sub">Usa o último acompanhamento registrado de cada post (7 dias; se não houver, 24 horas).</div>
+<div class="kpis" id="kpis"></div>
+<div class="sub" id="leg"></div>
+<h2>Reels × Interativo (somente posts Postados)</h2>
+<div class="tg"><button id="per24">24 horas</button><button id="per7">7 dias</button></div>
+<div class="sub" id="cmpcap"></div>
+<div id="cmpbox" style="overflow-x:auto"></div>
+<h2>Destaques do mês</h2><div id="best"></div>
+</div>
+
+<h2>Posts</h2>
+<div id="list"></div>
+<div style="text-align:center;margin:10px 0"><button id="add">＋ Adicionar post neste mês</button></div>
+
+<div class="foot">
+<button id="exp">Exportar backup (JSON)</button>
+<button id="impbtn">Importar backup</button>
+<input type="file" id="impfile" accept=".json,application/json" style="display:none">
+<button class="g" id="reset">Apagar os dados deste mês</button>
+<span class="msg" id="rmsg"></span>
+<span>Os dados ficam salvos só neste navegador/aparelho. Faça backup de tempos em tempos.</span>
+</div>
+<div id="imp" class="box" style="display:none;margin-top:4px"></div>
+</div>
+<script>
+var D=[["08/12", "Terça", "Infantil Menina (Tema em alta com música)", "🎬 Reels / Animado", "r", "Puxar vendas de alto valor (R$ 75+) com forte apelo emocional."], ["09/12", "Quarta", "Casamento / Noivado (Clássico ou Minimalista)", "💌 Interativo (Foto)", "i", "Elevar a elegância do Feed sem te dar trabalho de editar vídeo."], ["10/12", "Quinta", "Infantil Menino (Aventura / Heróis com música)", "🎬 Reels / Animado", "r", "Manter o giro rápido das vendas de R$ 75+ na semana."], ["11/12", "Sexta", "Pausa no Feed (Apenas Stories de bastidores)", "⏸️ Descanso do Feed", "x", "Deixar o vídeo de quinta respirar e focar no Direct."], ["12/12", "Sábado", "Gestante (Chá de Bebê ou Chá Revelação)", "💌 Interativo (Carrossel)", "i", "Gerar salvamentos e fidelizar a mãe para o futuro 1º aninho."], ["13/12", "Domingo", "Descanso total", "⏸️ Folga", "x", "Recarregar as energias."], ["14/12", "Segunda", "Infantil 1 Aninho (Com música e animação)", "🎬 Reels / Animado", "r", "1º aniversário é o evento infantil onde as mães mais investem."], ["15/12", "Terça", "Aniversário Adulto (30, 40 ou 50 anos)", "💌 Interativo (Foto)", "i", "Atrair o público adulto que busca praticidade (GPS e RSVP)."], ["16/12", "Quarta", "Aniversário 15 Anos ou 18 Anos (Com música)", "🎬 Reels / Animado", "r", "Mostrar modernidade e efeitos que jovens e mães amam."], ["17/12", "Quinta", "Pausa no Feed (Prova social / print de cliente nos Stories)", "⏸️ Descanso do Feed", "x", "Gerar confiança sem precisar criar arte nova."], ["18/12", "Sexta", "Casamento / Save the Date", "💌 Interativo (Foto)", "i", "Atrair noivas que já estão fechando datas para 2027."], ["19/12", "Sábado", "Infantil Menina ou Menino (Com música)", "🎬 Reels / Animado", "r", "Aproveitar o sábado em que os pais estão em casa pesquisando festas."], ["20/12", "Domingo", "Descanso total", "⏸️ Folga", "x", "Recarregar as energias."], ["21/12", "Segunda", "Gestante (Chá de Fraldas com lista interativa)", "💌 Interativo (Carrossel)", "i", "Mostrar a praticidade da lista que risca os itens escolhidos."], ["22/12", "Terça", "Aniversário Adulto (Tema Boteco, Churrasco ou Tardezinha)", "🎬 Reels / Animado", "r", "Pegar festas de fim de ano e férias com formato leve."], ["23/12", "Quarta", "Bodas ou Formatura / Comemoração em Família", "💌 Interativo (Foto)", "i", "Ampliar festas de família com alto valor emocional."], ["24/12 e 25/12", "Qui e Sex", "Recesso de Natal (Sem pressão de postar)", "🎄 Natal", "x", "Aproveitar a família (deixe respostas salvas prontas no Direct)."], ["26/12", "Sábado", "Infantil 1 Aninho (Tema para festas de Janeiro/Fevereiro)", "🎬 Reels / Animado", "r", "Captar mães que vão fazer festa nas férias de janeiro."], ["27/12", "Domingo", "Descanso total", "⏸️ Folga", "x", "Recarregar as energias."], ["28/12", "Segunda", "Casamento / Noivado (Agenda 2027 aberta)", "💌 Interativo (Foto)", "i", "Atrair noivas que aproveitam o fim de ano para planejar o casamento."], ["29/12", "Terça", "Aniversário Infantil (Com música — retrospectiva dos mais pedidos)", "🎬 Reels / Animado", "r", "Mostrar os modelos campeões de venda do mês para fechar pedidos."], ["30/12", "Quarta", "Aniversário Adulto / 15 Anos (Agenda 2027)", "💌 Interativo (Foto)", "i", "Fechar o mês com vitrine elegante e pronta para janeiro."], ["31/12", "Quinta", "Virada de Ano (Apenas 1 Story agradecendo os clientes)", "✨ Ano Novo", "x", "Encerrar o ano com leveza e gratidão."]];
+
+
+var LF=[["reach","Alcance"],["likes","Curtidas"],["com","Comentários"],["saves","Salvamentos"],["shares","Compartilhamentos"],["views","Visualizações"],["visits","Visitas ao perfil"],["dm","Mensagens no Direct"],["orders","Pedidos fechados"],["sales","Vendas (R$)"]];
+var FS=[["ro","Alcance orgânico"],["rp","Alcance pago"],["likes","Curtidas"],["com","Comentários"],["saves","Salvamentos"],["shares","Compartilhamentos"],["views","Visualizações"],["visits","Visitas ao perfil"],["dm","Mensagens no Direct"],["orders","Pedidos fechados"],["sales","Vendas (R$)"]];
+var FSK=FS.map(function(f){return f[0]});
+var ST=["A fazer","Em criação","Pronto","Agendado","Postado","Não postei"];
+var FM=["🎬 Reels / Animado","💌 Interativo (Foto)","💌 Interativo (Carrossel)","⏸️ Descanso do Feed","⏸️ Folga","🎄 Natal","✨ Ano Novo"];
+var MN=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+var WD=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+var PN={m24:"24 horas",m7:"7 dias"};
+var KEY="cron-v3",DB=null,P=[];
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
+if(!DB||typeof DB!=="object"||!DB.m||typeof DB.m!=="object"){
+ DB={m:{},ui:{sum:0},cur:"2026-12"};var old={};
+ try{old=JSON.parse(localStorage.getItem("cron-dez-2026-v2")||"{}")||{}}catch(e){}
+ DB.m["2026-12"]=D.map(function(r,i){var o=old[i]||{},p={};for(var k in o)p[k]=o[k];
+  p.dt="2026-12-"+r[0].slice(0,2);if(r[0].length>5)p.lbl=r[0]+" · "+r[1];
+  p.t=r[2];p.f=r[3];p.k=r[4];p.o=r[5];if(old._open&&old._open[i])p.open=1;return p});
+}
+function normDB(){
+ if(!DB.ui||typeof DB.ui!=="object")DB.ui={sum:0};
+ if(DB.ui.per!=="m7")DB.ui.per="m24";
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(DB.cur||""))DB.cur="2026-12";
+ for(var k in DB.m){if(!Array.isArray(DB.m[k]))DB.m[k]=[]}
+}
+normDB();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function ty(f){return f.indexOf("🎬")===0?"r":f.indexOf("💌")===0?"i":"x"}
+function nv(v){var x=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(x)&&x>0?x:0}
+function g(i,k){return (P[i]&&P[i][k])||""}
+function fmt(x,d){return Number(x).toLocaleString("pt-BR",{maximumFractionDigits:d||0})}
+function brl(x){return "R$ "+Number(x).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function dbr(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""}
+function lbl(p){if(p.lbl)return p.lbl;var d=new Date(p.dt+"T12:00:00");return p.dt.slice(8)+"/"+p.dt.slice(5,7)+" · "+WD[d.getDay()]}
+/* ---- métricas ---- */
+function has(s){if(!s||typeof s!=="object")return false;for(var i=0;i<FSK.length;i++){var v=s[FSK[i]];if(v!==""&&v!=null)return true}return false}
+function hasLeg(p){return LF.some(function(f){var v=p[f[0]];return v!==""&&v!=null})}
+function paid(p){return p.ads==1||nv((p.m24||{}).rp)>0||nv((p.m7||{}).rp)>0}
+function tot(s){return nv(s.ro)+nv(s.rp)}
+function inter(s){return nv(s.likes)+nv(s.com)+nv(s.saves)+nv(s.shares)}
+function engS(s){var r=tot(s);return r>0?inter(s)/r*100:null}
+function legS(p){return {ro:p.reach,rp:"",likes:p.likes,com:p.com,saves:p.saves,shares:p.shares,views:p.views,visits:p.visits,dm:p.dm,orders:p.orders,sales:p.sales}}
+function latest(p){
+ if(has(p.m7))return {s:p.m7,leg:false};
+ if(has(p.m24))return {s:p.m24,leg:false};
+ if(hasLeg(p))return {s:legS(p),leg:true};
+ return null}
+function chip(i){var p=P[i],s=p.status,d=dbr(p.postdate),a=[];
+ if(s==="Postado")a.push("✅ Postado"+(d?" em "+d:" (informe a data)"));
+ else if(s==="Não postei")a.push("⚠️ Não postei"+(p.skip?": "+esc(p.skip.slice(0,60)):""));
+ if(paid(p))a.push("📣 Com anúncio");
+ return '<small class="chip" id="c'+i+'">'+a.join(" · ")+'</small>'}
+function load(){P=DB.m[DB.cur]=DB.m[DB.cur]||[];P.sort(function(a,b){return a.dt<b.dt?-1:a.dt>b.dt?1:0})}
+function blk(i,key,title){var p=P[i],s=p[key]||{},pd=paid(p);
+ var h='<div class="mblk"><strong>'+title+'</strong><div class="grid">';
+ FS.forEach(function(f){var v=s[f[0]];if(f[0]==="rp"&&!pd&&(v===""||v==null))return;
+  h+='<label>'+f[1]+'<input type="number" inputmode="decimal" min="0" step="any" data-s="'+key+'" data-k="'+f[0]+'" data-i="'+i+'" value="'+esc(v==null?"":v)+'"></label>'});
+ return h+'</div><div class="eng" id="e'+key+i+'"></div></div>'}
+function render(){
+ load();var y=DB.cur.slice(0,4),m=+DB.cur.slice(5,7);
+ var title=MN[m-1]+" "+y;document.getElementById("mtitle").textContent=title;document.title="Painel de Posts — "+title;
+ var h="";
+ if(!P.length)h='<div class="empty">Nenhum post em '+title+' ainda.<br>Toque em “＋ Adicionar post neste mês” para montar o cronograma.</div>';
+ P.forEach(function(p,i){
+  var rest=p.k==="x",st=p.status||"A fazer",fl=FM.indexOf(p.f)<0?FM.concat([p.f]):FM;
+  h+='<div class="post'+(rest?' rest':'')+(p.open?' open':'')+'" id="p'+i+'"><div class="hd" data-i="'+i+'"><span class="date">'+esc(lbl(p))+'</span><div class="t"><strong>'+esc(p.t||"(sem tema — toque para editar)")+'</strong><small>'+esc(p.f)+'</small>'+chip(i)+'</div>';
+  if(!rest)h+='<select class="st s-'+st.split(" ")[0]+'" data-k="status" data-i="'+i+'">'+ST.map(function(s){return '<option'+(s===st?' selected':'')+'>'+s+'</option>'}).join("")+'</select>';
+  h+='</div><div class="bd">';
+  h+='<details class="ed"'+(p.ed?' open':'')+'><summary>✏️ Editar data, tema, formato e objetivo</summary>'+
+   '<div class="grid"><label>Data do post<input type="date" data-k="dt" data-i="'+i+'" value="'+esc(p.dt)+'"></label><label>Formato<select data-k="f" data-i="'+i+'">'+fl.map(function(f){return '<option'+(f===p.f?' selected':'')+'>'+esc(f)+'</option>'}).join("")+'</select></label></div>'+
+   '<label>Tema do post<input data-k="t" data-i="'+i+'" value="'+esc(p.t||"")+'"></label>'+
+   '<label>Objetivo no algoritmo<input data-k="o" data-i="'+i+'" value="'+esc(p.o||"")+'"></label>'+
+   '<button class="del" data-del="'+i+'">Excluir este post</button></details>';
+  delete p.ed;
+  if(p.o)h+='<div class="obj">🎯 '+esc(p.o)+'</div>';
+  if(!rest){
+   h+='<label>Descrição / Legenda<textarea data-k="cap" data-i="'+i+'">'+esc(g(i,"cap"))+'</textarea></label>';
+   h+='<div class="grid"><label>Hashtags<input data-k="tags" data-i="'+i+'" value="'+esc(g(i,"tags"))+'"></label><label>Horário<input type="time" data-k="hora" data-i="'+i+'" value="'+esc(g(i,"hora"))+'"></label><label>Data em que postei<input type="date" data-k="postdate" data-i="'+i+'" value="'+esc(g(i,"postdate"))+'"></label></div>';
+   h+='<label>Se não postou: o que você fez / motivo<textarea data-k="skip" data-i="'+i+'" placeholder="Ex.: postei no dia seguinte, troquei o tema, fiquei sem tempo...">'+esc(g(i,"skip"))+'</textarea></label>';
+   h+='<label class="chk"><input type="checkbox" data-k="ads" data-i="'+i+'"'+(paid(p)?' checked':'')+'> Recebeu investimento em anúncios (impulsionado)</label>';
+   h+=blk(i,"m24","Métricas após 24 horas")+blk(i,"m7","Métricas após 7 dias")+'<div class="eng" id="v'+i+'"></div>';
+   if(hasLeg(p)){
+    h+='<details class="ed"><summary>Métricas anteriores (cadastro antigo, sem período)</summary><div class="grid">'+LF.map(function(f){return '<label>'+f[1]+'<input type="number" inputmode="decimal" min="0" step="any" data-k="'+f[0]+'" data-i="'+i+'" value="'+esc(g(i,f[0]))+'"></label>'}).join("")+'</div><div class="eng" id="eleg'+i+'"></div></details>';
+   }
+  }
+  h+='<label>'+(rest?'O que eu fiz neste dia (Stories, descanso, respostas no Direct...)':'Anotações (o que funcionou, o que mudar)')+'<textarea data-k="note" data-i="'+i+'">'+esc(g(i,"note"))+'</textarea></label></div></div>';
+ });
+ document.getElementById("list").innerHTML=h;
+ P.forEach(function(p,i){upEng(i,"m24");upEng(i,"m7");upEng(i,"leg");upEvo(i)});
+ summary();
+}
+function engTxt(e,paidP){return e===null?'Engajamento: preencha o alcance para calcular.':'Engajamento: <b>'+fmt(e,1)+'%</b> (curtidas + comentários + salvamentos + compartilhamentos ÷ alcance'+(paidP?' orgânico + pago':'')+')'}
+function upEng(i,key){var el=document.getElementById("e"+key+i);if(!el)return;var p=P[i];
+ var s=key==="leg"?legS(p):(p[key]||{});el.innerHTML=engTxt(engS(s),key!=="leg"&&paid(p))}
+function sgn(x,money){var a=Math.abs(x),t=money?brl(a):fmt(a,1);return (x>0?"+":x<0?"−":"")+t}
+function upEvo(i){var el=document.getElementById("v"+i);if(!el)return;var p=P[i];
+ if(!has(p.m24)||!has(p.m7)){el.innerHTML="";return}
+ var a=p.m24,b=p.m7;
+ el.innerHTML='Evolução (7 dias − 24 horas): alcance <b>'+sgn(tot(b)-tot(a))+'</b> · salvamentos <b>'+sgn(nv(b.saves)-nv(a.saves))+'</b> · mensagens <b>'+sgn(nv(b.dm)-nv(a.dm))+'</b> · faturamento <b>'+sgn(nv(b.sales)-nv(a.sales),true)+'</b>'}
+/* ---- resumo e comparação ---- */
+function postIdx(){return P.map(function(p,i){return i}).filter(function(i){return P[i].k!=="x"})}
+function summary(){
+ var post=postIdx();
+ var done=post.filter(function(i){return g(i,"status")==="Postado"}).length;
+ var nao=post.filter(function(i){return g(i,"status")==="Não postei"}).length;
+ document.getElementById("prog").style.width=(post.length?done/post.length*100:0)+"%";
+ document.getElementById("progt").textContent=done+" de "+post.length+" posts publicados"+(nao?" · "+nao+" não postado(s)":"");
+ var T={ro:0,rp:0,tot:0,likes:0,com:0,saves:0,shares:0,views:0,visits:0,dm:0,orders:0,sales:0},legN=0,es=[];
+ post.forEach(function(i){var l=latest(P[i]);if(!l)return;var s=l.s;
+  T.tot+=tot(s);if(l.leg)legN++;else{T.ro+=nv(s.ro);T.rp+=nv(s.rp)}
+  ["likes","com","saves","shares","views","visits","dm","orders","sales"].forEach(function(k){T[k]+=nv(s[k])});
+  if(!paid(P[i])){var e=engS(s);if(e!==null)es.push(e)}});
+ var avg=es.length?es.reduce(function(a,b){return a+b},0)/es.length:null;
+ document.getElementById("sumline").textContent=fmt(T.likes)+" curtidas · "+fmt(T.saves)+" salv. · "+brl(T.sales);
+ var k=[["Curtidas",fmt(T.likes)],["Salvamentos",fmt(T.saves)],["Comentários",fmt(T.com)],["Compartilhamentos",fmt(T.shares)],["Soma do alcance das publicações",fmt(T.tot)],["Soma do alcance orgânico",fmt(T.ro)],["Soma do alcance pago",fmt(T.rp)],["Visualizações",fmt(T.views)],["Visitas ao perfil",fmt(T.visits)],["Mensagens no Direct",fmt(T.dm)],["Pedidos fechados",fmt(T.orders)],["Vendas",brl(T.sales)],["Engajamento médio (orgânico)",avg===null?"—":fmt(avg,1)+"%"],["Ticket médio",T.orders>0?brl(T.sales/T.orders):"—"],["Direct → pedido",T.dm>0?fmt(T.orders/T.dm*100,1)+"%":"—"]];
+ document.getElementById("kpis").innerHTML=k.map(function(x){return '<div class="kpi"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+ document.getElementById("leg").textContent=legN?("A soma do alcance inclui "+legN+" post(s) do cadastro antigo, sem separação entre orgânico e pago."):"A soma do alcance das publicações pode contar a mesma pessoa mais de uma vez, em posts diferentes.";
+ compare(post);
+ var b="";
+ function top(key,label,f){var best=-1,bv=0;post.forEach(function(i){var l=latest(P[i]);if(!l)return;var v=f(i,l.s);if(v>bv){bv=v;best=i}});
+  b+='<div>'+label+': '+(best<0?'<span style="color:var(--mute)">ainda sem dados</span>':'<b>'+esc(lbl(P[best]).split(" · ")[0])+'</b> — '+esc(P[best].t||"")+' ('+fmt(bv,key==="e"?1:0)+(key==="e"?'%':'')+')')+'</div>'}
+ top("e","🏆 Maior engajamento (orgânico)",function(i,s){return paid(P[i])?0:(engS(s)||0)});
+ top("s","📌 Mais salvamentos",function(i,s){return nv(s.saves)});
+ top("a","👀 Maior alcance orgânico",function(i,s){return nv(s.ro)});
+ top("d","💬 Mais mensagens no Direct",function(i,s){return nv(s.dm)});
+ top("v","💰 Maior venda",function(i,s){return nv(s.sales)});
+ document.getElementById("best").innerHTML=b;
+}
+function tc(sum,cnt,money){return (money?brl(sum):fmt(sum))+'<br><small>méd. '+(cnt?(money?brl(sum/cnt):fmt(sum/cnt,1)):"—")+'</small>'}
+function cmpTable(per,isPaid,post){
+ var th='<tr><th>Formato</th><th>Posts</th>'+(isPaid?'<th>Alc. orgânico médio</th><th>Alc. pago médio</th>':'<th>Alcance médio</th>')+'<th>Engaj.</th><th>Salvam.</th><th>Mensagens</th><th>Pedidos</th><th>Faturamento</th></tr>',c=th,any=0;
+ [["🎬 Reels / Animado","r"],["💌 Interativo","i"]].forEach(function(r){
+  var ids=post.filter(function(i){var p=P[i];return p.k===r[1]&&p.status==="Postado"&&paid(p)===isPaid&&has(p[per])});
+  any+=ids.length;var N=ids.length;
+  var S=function(k){return ids.reduce(function(a,i){return a+nv(P[i][per][k])},0)};
+  var es=ids.map(function(i){return engS(P[i][per])}).filter(function(e){return e!==null});
+  var eg=es.length?fmt(es.reduce(function(a,b){return a+b},0)/es.length,1)+"%":"—";
+  var rc=isPaid?'<td>'+(N?fmt(S("ro")/N,1):"—")+'</td><td>'+(N?fmt(S("rp")/N,1):"—")+'</td>':'<td>'+(N?fmt(S("ro")/N,1):"—")+'</td>';
+  c+='<tr><td>'+r[0]+'</td><td>'+N+'</td>'+rc+'<td>'+eg+'</td><td>'+tc(S("saves"),N)+'</td><td>'+tc(S("dm"),N)+'</td><td>'+tc(S("orders"),N)+'</td><td>'+tc(S("sales"),N,true)+'</td></tr>'});
+ return {html:'<table>'+c+'</table>',any:any}}
+function compare(post){
+ var per=DB.ui.per;
+ document.getElementById("per24").className=per==="m24"?"":"g";
+ document.getElementById("per7").className=per==="m7"?"":"g";
+ var semDados=post.filter(function(i){return P[i].status==="Postado"&&!has(P[i][per])}).length;
+ document.getElementById("cmpcap").textContent="Considera só posts com status Postado e métricas de "+PN[per]+" preenchidas"+(semDados?" ("+semDados+" post(s) Postado sem esses dados ficam de fora)":"")+". Posts com anúncio ficam em tabela separada.";
+ var o=cmpTable(per,false,post),a=cmpTable(per,true,post);
+ document.getElementById("cmpbox").innerHTML='<div class="sub"><b>Orgânicas (sem anúncio)</b></div>'+o.html+'<div class="sub" style="margin-top:12px"><b>Com anúncio (impulsionadas)</b></div>'+(a.any?a.html:'<div class="sub">Nenhuma publicação impulsionada com dados neste período.</div>');
+}
+document.getElementById("per24").addEventListener("click",function(){DB.ui.per="m24";save();compare(postIdx())});
+document.getElementById("per7").addEventListener("click",function(){DB.ui.per="m7";save();compare(postIdx())});
+function setSum(){var o=!!DB.ui.sum;document.getElementById("sumbody").className=o?"open box":"box";document.getElementById("arrow").textContent=o?"▾":"▸"}
+document.getElementById("sumtoggle").addEventListener("click",function(){DB.ui.sum=DB.ui.sum?0:1;save();setSum()});
+function go(d){var y=+DB.cur.slice(0,4),m=+DB.cur.slice(5,7)-1+d;y+=Math.floor(m/12);m=((m%12)+12)%12;DB.cur=y+"-"+("0"+(m+1)).slice(-2);save();render()}
+document.getElementById("prev").addEventListener("click",function(){go(-1)});
+document.getElementById("next").addEventListener("click",function(){go(1)});
+document.getElementById("add").addEventListener("click",function(){
+ var dt=DB.cur+"-01";
+ if(P.length){var d=new Date(P[P.length-1].dt+"T12:00:00");d.setDate(d.getDate()+1);var s=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);dt=s.slice(0,7)===DB.cur?s:P[P.length-1].dt}
+ P.push({dt:dt,t:"",f:FM[0],k:"r",o:"",open:1,ed:1});save();render();
+ var el=document.getElementById("p"+P.findIndex(function(p){return p.open&&!p.t}));if(el)el.scrollIntoView({behavior:"smooth",block:"center"})});
+var L=document.getElementById("list"),dArm=null;
+L.addEventListener("click",function(e){
+ var del=e.target.closest("[data-del]");
+ if(del){var i=+del.dataset.del;if(dArm!==i){dArm=i;del.textContent="Toque de novo para excluir";setTimeout(function(){dArm=null;del.textContent="Excluir este post"},4000);return}
+  P.splice(i,1);dArm=null;save();render();return}
+ var hd=e.target.closest(".hd");if(!hd||e.target.closest("select"))return;
+ var i2=hd.dataset.i,p=document.getElementById("p"+i2);p.classList.toggle("open");P[i2].open=p.classList.contains("open")?1:0;save()});
+function onEdit(e){var t=e.target,i=t.dataset.i,k=t.dataset.k;if(i===undefined||!k)return;
+ var p=P[i];if(!p)return;
+ var sk=t.dataset.s;
+ if(sk){p[sk]=p[sk]||{};p[sk][k]=t.value;save();upEng(i,sk);upEvo(i);summary();return}
+ if(k==="ads"){if(e.type!=="change")return;
+  if(!t.checked&&(nv((p.m24||{}).rp)>0||nv((p.m7||{}).rp)>0)){render();return}
+  p.ads=t.checked?1:0;save();render();return}
+ if(k==="dt"){if(e.type!=="change"||!t.value)return;p.dt=t.value;delete p.lbl;
+  if(t.value.slice(0,7)!==DB.cur){var key=t.value.slice(0,7);DB.m[key]=DB.m[key]||[];DB.m[key].push(p);P.splice(i,1)}
+  save();render();return}
+ if(k==="f"){if(e.type!=="change")return;p.f=t.value;p.k=ty(t.value);p.open=1;p.ed=1;save();render();return}
+ p[k]=t.value;save();
+ if(k==="t"){var s=document.querySelector("#p"+i+" .hd strong");if(s)s.textContent=t.value||"(sem tema — toque para editar)"}
+ if(k==="status"){t.className="st s-"+t.value.split(" ")[0]}
+ if(k==="status"||k==="postdate"||k==="skip"){var c=document.getElementById("c"+i);if(c)c.outerHTML=chip(i)}
+ if(["reach","likes","com","saves","shares"].indexOf(k)>=0)upEng(i,"leg");
+ summary()}
+L.addEventListener("input",onEdit);L.addEventListener("change",onEdit);
+/* ---- apagar mês ---- */
+var rb=document.getElementById("reset"),armed=false,bm=document.getElementById("rmsg");
+function keepPrev(){try{localStorage.setItem("cron-v3-prev",JSON.stringify(DB))}catch(e){}}
+rb.addEventListener("click",function(){
+ if(!armed){armed=true;bm.textContent="Toque de novo para apagar todos os posts deste mês.";setTimeout(function(){armed=false;bm.textContent=""},4000);return}
+ keepPrev();DB.m[DB.cur]=[];save();armed=false;bm.textContent="Mês limpo.";render()});
+/* ---- backup ---- */
+var APP="painel-posts-instagram";
+function counts(db){var m=0,p=0;for(var k in db.m){m++;p+=db.m[k].length}return {m:m,p:p}}
+document.getElementById("exp").addEventListener("click",function(){
+ try{
+  var now=new Date(),ds=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2);
+  var obj={app:APP,version:2,exportedAt:now.toISOString(),data:{m:DB.m,ui:DB.ui,cur:DB.cur}};
+  var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="painel-posts-backup-"+ds+".json";document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
+  var c=counts(DB);bm.textContent="Backup gerado ("+c.m+" mês(es), "+c.p+" post(s)). Se o download não iniciar, abra o arquivo index.html direto no aparelho.";
+ }catch(err){bm.textContent="Não foi possível gerar o backup: "+err.message}});
+function okDate(s){if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;var d=new Date(s+"T00:00:00Z");return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===s}
+function cnum(v,where,errs){if(v==null)return "";if(typeof v==="object"||typeof v==="boolean"){errs.push(where+": valor numérico inválido");return ""}
+ var s=String(v).trim();if(s==="")return "";var x=Number(s.replace(",","."));if(!isFinite(x)||x<0){errs.push(where+": valor numérico inválido ("+s.slice(0,20)+")");return ""}return s}
+function cleanPost(p,key,j,errs){
+ var w="Mês "+key+", post "+(j+1);
+ if(!p||typeof p!=="object"||Array.isArray(p)){errs.push(w+": formato inválido");return null}
+ if(!okDate(p.dt)){errs.push(w+": data inválida");return null}
+ if(p.dt.slice(0,7)!==key){errs.push(w+": data fora do mês "+key);return null}
+ var o={dt:p.dt};
+ ["t","f","o","lbl","cap","tags","note","skip"].forEach(function(k){var v=p[k];if(v==null)v="";
+  if(typeof v==="object"){errs.push(w+": campo "+k+" inválido");return}
+  v=String(v);if(v.length>20000){errs.push(w+": campo "+k+" muito longo");return}if(v!==""||k==="t"||k==="f"||k==="o")o[k]=v});
+ if(!o.f)o.f=FM[0];if(o.t==null)o.t="";if(o.o==null)o.o="";
+ o.k=["r","i","x"].indexOf(p.k)>=0?p.k:ty(o.f);
+ if(p.status!=null&&p.status!==""){if(ST.indexOf(p.status)<0)errs.push(w+": status inválido");else o.status=p.status}
+ if(p.postdate!=null&&p.postdate!==""){if(!okDate(p.postdate))errs.push(w+": data de postagem inválida");else o.postdate=p.postdate}
+ if(p.hora!=null&&p.hora!==""){if(typeof p.hora!=="string"||!/^\d{2}:\d{2}$/.test(p.hora))errs.push(w+": horário inválido");else o.hora=p.hora}
+ if(p.open)o.open=1;if(p.ads)o.ads=1;
+ LF.forEach(function(f){var v=cnum(p[f[0]],w+" ("+f[1]+")",errs);if(v!=="")o[f[0]]=v});
+ ["m24","m7"].forEach(function(sk){var s=p[sk];if(s==null)return;
+  if(typeof s!=="object"||Array.isArray(s)){errs.push(w+": bloco "+sk+" inválido");return}
+  var so={};FS.forEach(function(f){so[f[0]]=cnum(s[f[0]],w+" ("+PN[sk]+", "+f[1]+")",errs)});o[sk]=so});
+ return o}
+function validate(obj){
+ var errs=[];
+ if(!obj||typeof obj!=="object"||Array.isArray(obj))return {errs:["O arquivo não contém um backup válido."]};
+ var root=obj;
+ if(obj.data!==undefined){if(obj.app!==APP)return {errs:["Este arquivo não é um backup deste painel."]};root=obj.data}
+ if(!root||typeof root!=="object"||!root.m||typeof root.m!=="object"||Array.isArray(root.m))return {errs:["O arquivo não contém os meses do painel."]};
+ var keys=Object.keys(root.m);
+ if(!keys.length)return {errs:["O backup não contém nenhum mês."]};
+ if(keys.length>240)return {errs:["Backup com meses demais."]};
+ var out={m:{},ui:{sum:0,per:"m24"},cur:""};
+ keys.sort().forEach(function(key){
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(key)){errs.push("Mês inválido: "+key.slice(0,20));return}
+  var arr=root.m[key];if(!Array.isArray(arr)){errs.push("Mês "+key+": lista de posts inválida");return}
+  if(arr.length>500){errs.push("Mês "+key+": posts demais");return}
+  out.m[key]=arr.map(function(p,j){return cleanPost(p,key,j,errs)}).filter(function(p){return p})});
+ if(errs.length)return {errs:errs};
+ if(root.ui&&typeof root.ui==="object"){out.ui.sum=root.ui.sum?1:0;out.ui.per=root.ui.per==="m7"?"m7":"m24"}
+ out.cur=/^\d{4}-(0[1-9]|1[0-2])$/.test(root.cur||"")&&out.m[root.cur]?root.cur:keys.filter(function(k){return out.m[k]})[0];
+ return {errs:[],db:out,exportedAt:typeof obj.exportedAt==="string"?obj.exportedAt:""}}
+var pend=null,box=document.getElementById("imp"),fi=document.getElementById("impfile");
+document.getElementById("impbtn").addEventListener("click",function(){fi.value="";fi.click()});
+function hideImp(){pend=null;box.style.display="none";box.innerHTML=""}
+fi.addEventListener("change",function(){
+ var f=fi.files&&fi.files[0];hideImp();if(!f)return;
+ if(f.size>5*1024*1024){bm.textContent="Arquivo grande demais para ser um backup do painel.";return}
+ var r=new FileReader();
+ r.onerror=function(){bm.textContent="Não foi possível ler o arquivo."};
+ r.onload=function(){
+  var obj;try{obj=JSON.parse(r.result)}catch(e){bm.textContent="O arquivo não é um JSON válido. Nada foi alterado.";return}
+  var v=validate(obj);
+  if(v.errs.length){bm.textContent="";box.style.display="block";
+   box.innerHTML='<b>Backup inválido — nada foi alterado.</b><ul>'+v.errs.slice(0,8).map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'+(v.errs.length>8?'<div class="msg">+ '+(v.errs.length-8)+' problema(s)</div>':'')+'<button class="g" id="impno">Fechar</button>';
+   document.getElementById("impno").addEventListener("click",hideImp);return}
+  pend=v.db;var a=counts(pend),c=counts(DB);bm.textContent="";
+  var when=v.exportedAt&&!isNaN(new Date(v.exportedAt))?new Date(v.exportedAt).toLocaleString("pt-BR"):"data não informada";
+  box.style.display="block";
+  box.innerHTML='<b>Backup válido</b> (gerado em '+esc(when)+'): '+a.m+' mês(es) e '+a.p+' post(s).<br>Isto vai <b>substituir todos os dados atuais</b> ('+c.m+' mês(es), '+c.p+' post(s)). Uma cópia dos dados atuais fica guardada no aparelho antes da troca.<div class="tg" style="margin-top:10px"><button id="impyes">Substituir meus dados</button><button class="g" id="impno">Cancelar</button></div>';
+  document.getElementById("impno").addEventListener("click",hideImp);
+  document.getElementById("impyes").addEventListener("click",function(){
+   if(!pend)return;keepPrev();DB=pend;pend=null;normDB();save();hideImp();setSum();render();
+   var n=counts(DB);bm.textContent="Backup restaurado: "+n.m+" mês(es), "+n.p+" post(s)."})};
+ r.readAsText(f)});
+setSum();render();
+</script>
+</body>
+</html>
